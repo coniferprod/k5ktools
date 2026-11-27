@@ -32,7 +32,7 @@ class VelocitySwitching:
     amount: int # 1...127
 
     @classmethod
-    def from_bytes(cls, data: bytes):
+    def frombytes(cls, data: bytes):
         return cls(
             sw_type=data[0],
             amount=data[1])
@@ -56,23 +56,21 @@ class Section:
     receive_channel: int
 
     @classmethod
-    def from_bytes(cls, data: bytes):
+    def frombytes(cls, data: bytes):
         msb = bin(data[0])[2:].zfill(2) # strip off the '0b' prefix, pad left to two bits
         lsb = bin(data[1])[2:].zfill(7)
         single_number = int(msb + lsb, 2) # convert the combined msb + lsb bit string into a number
 
-        volume_descriptor = DESCRIPTORS['volume']
-        pan_descriptor = DESCRIPTORS['pan']
         return cls(
             instrument=single_number,
-            volume=volume_descriptor.decode(data[2]),
-            pan=pan_descriptor.decode(data[3]),
+            volume=DESCRIPTORS['volume'].decode(data[2]),
+            pan=DESCRIPTORS['pan'].decode(data[3]),
             effect_path=data[4],
             transpose=data[5] - 64,  # from 40~88 to -24~+24
             tune=data[6] - 64,  # from 1~127 to -63~+63
             zone=(data[7], data[8]),
-            vel_sw=VelocitySwitching.from_bytes(data[9:11]),
-            receive_channel=data[11] - 1  # from 0~15 to 1~16
+            vel_sw=VelocitySwitching.frombytes(data[9:11]),
+            receive_channel=DESCRIPTORS['channel'].decode(data[11])  # from 0~15 to 1~16
         )
 
     def __bytes__(self) -> bytes:
@@ -89,20 +87,18 @@ class Section:
         lsb = inst_bits[2:]
         data.append(int(lsb, 2))
 
-        volume_descriptor = DESCRIPTORS['volume']
-        data.append(volume_descriptor.encode(self.volume))
-
-        pan_descriptor = DESCRIPTORS['pan']
-        data.append(pan_descriptor.encode(self.pan))
-
+        data.append(DESCRIPTORS['volume'].encode(self.volume))
+        data.append(DESCRIPTORS['pan'].encode(self.pan))
         data.append(self.effect_path)
-        data.append(self.transpose + 64)
+        data.append(DESCRIPTORS['transpose'].encode(self.transpose))
+
         data.append(self.tune + 64)
         data.append(self.zone[0])
         data.append(self.zone[1])
 
         data.extend(bytes(self.vel_sw))
-        data.append(self.receive_channel - 1)
+
+        data.append(DESCRIPTORS['channel'].encode(self.receive_channel))
 
         return bytes(data)
 
@@ -120,7 +116,7 @@ class Control:
         return bytes(data)
 
     @classmethod
-    def from_bytes(cls, data: bytes):
+    def frombytes(cls, data: bytes):
         return cls(
             source=data[0],
             destination=data[1],
@@ -156,7 +152,7 @@ class Common:
         return bytes(data)
 
     @classmethod
-    def from_bytes(cls, data: bytes):
+    def frombytes(cls, data: bytes):
         # mask off top 4 bits in case there is junk
         mute_byte = data[47] & 0x0f
 
@@ -168,12 +164,12 @@ class Common:
         m = [False if mb == '1' else True for mb in reversed(mute_bits)]
 
         return cls(
-            effect_settings=EffectSettings.from_bytes(data[:38]),
+            effect_settings=EffectSettings.frombytes(data[:38]),
             name=data[38:46].decode(encoding='ascii'),
             volume=data[46],
             mutes=m,  # collected from data[9]
-            control1=Control.from_bytes(data[48:51]),
-            control2=Control.from_bytes(data[51:54]))
+            control1=Control.frombytes(data[48:51]),
+            control2=Control.frombytes(data[51:54]))
 
 @dataclass
 class MultiPatch:
@@ -182,14 +178,14 @@ class MultiPatch:
     sections: List[Section]
 
     @classmethod
-    def from_bytes(cls, data: bytes):
-        c = Common.from_bytes(data[:55])
+    def frombytes(cls, data: bytes):
+        c = Common.frombytes(data[:55])
 
         section_data = data[55:]
         section_chunks = [section_data[i:i + 12] for i in range(0, len(section_data), 12)]
         s = []
         for chunk in section_chunks:
-            s.append(Section.from_bytes(chunk))
+            s.append(Section.frombytes(chunk))
 
         return cls(checksum=data[0], common=c, sections=s)
 

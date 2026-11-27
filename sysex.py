@@ -1,0 +1,4 @@
+SYSEX_START = 0xf0
+SYSEX_END = 0xf7
+
+KAWAI_ID = 0x40

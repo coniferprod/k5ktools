@@ -7,13 +7,13 @@ import os
 import bank
 import helpers
 import multi
-
+from sysex import SYSEX_START, SYSEX_END, KAWAI_ID
 
 def is_sysex(data: bytes) -> bool:
-    return data[0] == 0xf0 and data[-1] == 0xf7
+    return data[0] == SYSEX_START and data[-1] == SYSEX_END
 
 def is_kawai(data: bytes) -> bool:
-    return data[1] == 0x40
+    return data[1] == KAWAI_ID
 
 def get_tone_map(data: bytes) -> list[bool]:
     tone_data = data[8 : 8 + 19]

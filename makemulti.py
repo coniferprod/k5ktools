@@ -5,7 +5,8 @@ import argparse
 import helpers
 import multi
 from effect import EffectType, Effect, EffectSettings, EffectAlgorithm
-from datatypes import EffectDepth, Level
+from sysex import SYSEX_START, SYSEX_END, KAWAI_ID
+from descriptors import DESCRIPTORS
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description='Make a new multi/combi file for Kawai K5000 in System Exclusive format')
@@ -15,8 +16,9 @@ if __name__ == '__main__':
     args = parser.parse_args()
 
     channel = args.channel
-    if channel < 1 or channel > 16:
-        print(f'MIDI channel must be between 1 and 16 (was {channel})')
+    channel_descriptor = DESCRIPTORS['channel']
+    if channel < channel_descriptor.min_value or channel > channel_descriptor.max_value:
+        print(f'MIDI channel must be between {channel_descriptor.min_value}...{channel_descriptor.max_value} (was {channel})')
         sys.exit(-1)
     else:
         print(f'MIDI channel: {channel}')
@@ -28,8 +30,8 @@ if __name__ == '__main__':
     else:
         print(f'Instrument number: {channel}')
 
-    header = bytearray([0xF0, 0x40, 0x00, 0x20, 0x00, 0x0A, 0x20, 0x00])
-    header[2] = channel - 1  # adjust channel to 0...15
+    header = bytearray([SYSEX_START, KAWAI_ID, 0x00, 0x20, 0x00, 0x0A, 0x20, 0x00])
+    header[2] = DESCRIPTORS['channel'].encode(channel)
     header[7] = instrument - 1
 
     message = bytearray()
@@ -39,43 +41,43 @@ if __name__ == '__main__':
         algorithm=EffectAlgorithm(1),
         reverb=Effect(
             effect_type=EffectType(0),
-            dry_wet=EffectDepth(0),
-            param1=Level(0),
-            param2=Level(0),
-            param3=Level(0),
-            param4=Level(0)
+            dry_wet=0,
+            param1=0,
+            param2=0,
+            param3=0,
+            param4=0
         ),
         effect1=Effect(
             effect_type=EffectType(0),
-            dry_wet=EffectDepth(0),
-            param1=Level(0),
-            param2=Level(0),
-            param3=Level(0),
-            param4=Level(0)
+            dry_wet=0,
+            param1=0,
+            param2=0,
+            param3=0,
+            param4=0
         ),
         effect2=Effect(
             effect_type=EffectType(0),
-            dry_wet=EffectDepth(0),
-            param1=Level(0),
-            param2=Level(0),
-            param3=Level(0),
-            param4=Level(0)
+            dry_wet=0,
+            param1=0,
+            param2=0,
+            param3=0,
+            param4=0
         ),
         effect3=Effect(
             effect_type=EffectType(0),
-            dry_wet=EffectDepth(0),
-            param1=Level(0),
-            param2=Level(0),
-            param3=Level(0),
-            param4=Level(0)
+            dry_wet=0,
+            param1=0,
+            param2=0,
+            param3=0,
+            param4=0
         ),
         effect4=Effect(
             effect_type=EffectType(0),
-            dry_wet=EffectDepth(0),
-            param1=Level(0),
-            param2=Level(0),
-            param3=Level(0),
-            param4=Level(0)
+            dry_wet=0,
+            param1=0,
+            param2=0,
+            param3=0,
+            param4=0
         ),
         geq=[0, 0, 0, 0, 0, 0, 0])
 
@@ -159,7 +161,7 @@ if __name__ == '__main__':
     #print(multi_patch)
 
     message += bytes(multi_patch)
-    message += bytes([0xf7])
+    message += bytes([SYSEX_END])
 
     if args.outfile is not None:
         out_filename = args.outfile

@@ -2,8 +2,6 @@ from dataclasses import dataclass
 from typing import List, Tuple
 from enum import Enum, IntEnum
 
-from datatypes import Level, EffectDepth
-
 class EffectType(IntEnum):
     # Reverb types (0 ... 9)
     HALL1 = 0
@@ -60,11 +58,11 @@ class EffectType(IntEnum):
 @dataclass
 class Effect:
     effect_type: EffectType
-    dry_wet: EffectDepth  # for reverb, this is dry_wet1
-    param1: Level   # for reverb, this is dry_wet2 (0~100)
-    param2: Level
-    param3: Level
-    param4: Level
+    dry_wet: int  # for reverb, this is dry_wet1
+    param1: int   # for reverb, this is dry_wet2 (0~100)
+    param2: int
+    param3: int
+    param4: int
 
     def __bytes__(self) -> bytes:
         data = [
@@ -78,14 +76,14 @@ class Effect:
         return bytes(data)
 
     @classmethod
-    def from_bytes(cls, data: bytes):
+    def frombytes(cls, data: bytes):
         return cls(
             effect_type=EffectType(data[0]),
-            dry_wet=EffectDepth(data[1]),
-            param1=Level(data[2]),
-            param2=Level(data[3]),
-            param3=Level(data[4]),
-            param4=Level(data[5])
+            dry_wet=data[1],
+            param1=data[2],
+            param2=data[3],
+            param3=data[4],
+            param4=data[5]
         )
 
 class EffectAlgorithm(IntEnum):
@@ -121,13 +119,13 @@ class EffectSettings:
         return bytes(data)
 
     @classmethod
-    def from_bytes(cls, data: bytes):
+    def frombytes(cls, data: bytes):
         return cls(
             algorithm=EffectAlgorithm(data[0]),
-            reverb=Effect.from_bytes(data[1:7]),
-            effect1=Effect.from_bytes(data[7:13]),
-            effect2=Effect.from_bytes(data[13:19]),
-            effect3=Effect.from_bytes(data[19:25]),
-            effect4=Effect.from_bytes(data[25:31]),
+            reverb=Effect.frombytes(data[1:7]),
+            effect1=Effect.frombytes(data[7:13]),
+            effect2=Effect.frombytes(data[13:19]),
+            effect3=Effect.frombytes(data[19:25]),
+            effect4=Effect.frombytes(data[25:31]),
             geq=list(data[31:38])
         )
