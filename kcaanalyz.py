@@ -46,10 +46,12 @@ def report_multi(data: bytes) -> list[str]:
 
     return lines
 
+
 def report_multi_block(data: bytes) -> list[str]:
     lines = []
 
-    multi_chunks = [data[i:i + multi.MULTI_DATA_SIZE] for i in range(0, len(data), multi.MULTI_DATA_SIZE)]
+    multi_chunks = [data[i:i + multi.MULTI_DATA_SIZE] 
+                    for i in range(0, len(data), multi.MULTI_DATA_SIZE)]
     print(f'multi chunk count = {len(multi_chunks)}')
     multi_number = 1
     for mc in multi_chunks:
@@ -59,6 +61,7 @@ def report_multi_block(data: bytes) -> list[str]:
         multi_number += 1
 
     return lines
+
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description='Report information about a Kawai K5000 .KCA file')

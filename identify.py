@@ -12,8 +12,10 @@ from sysex import SYSEX_START, SYSEX_END, KAWAI_ID
 def is_sysex(data: bytes) -> bool:
     return data[0] == SYSEX_START and data[-1] == SYSEX_END
 
+
 def is_kawai(data: bytes) -> bool:
     return data[1] == KAWAI_ID
+
 
 def get_tone_map(data: bytes) -> list[bool]:
     tone_data = data[8 : 8 + 19]
@@ -28,6 +30,7 @@ def get_tone_map(data: bytes) -> list[bool]:
     #print(flag_str[:128])
     #print(len(flag_str))
     return flags
+
 
 def identify_sysex(filename: str) -> list[str]:
     lines = []
@@ -109,6 +112,7 @@ def identify_sysex(filename: str) -> list[str]:
 
     return lines
 
+
 def report_multi(data: bytes) -> list[str]:
     lines = []
 
@@ -155,6 +159,7 @@ def report_multi(data: bytes) -> list[str]:
 
     return lines
 
+
 def report_multi_block(data: bytes) -> list[str]:
     lines = []
 
@@ -167,6 +172,7 @@ def report_multi_block(data: bytes) -> list[str]:
         multi_number += 1
 
     return lines
+
 
 def identify_native(filename: str, extension: str) -> list[str]:
     lines = []
@@ -218,6 +224,7 @@ def identify_native(filename: str, extension: str) -> list[str]:
             lines.append(source_line)
 
     return lines
+
 
 if __name__ == '__main__':
     filename = sys.argv[1]

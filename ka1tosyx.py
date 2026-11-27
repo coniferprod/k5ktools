@@ -5,6 +5,8 @@ from typing import Any
 
 import bank
 import helpers
+import sysex
+
 
 def parse_tone_number(s: str) -> tuple[str, Any]:
     name = s[0].upper()
@@ -46,21 +48,23 @@ if __name__ == '__main__':
         sys.exit(-1)
     print(f'Tone number: {bank_id}{tone_number:03}')
 
-    header = bytearray([0xF0, 0x40, 0x00, 0x20, 0x00, 0x0A, 0x00, 0x00, 0x00])
+    header = bytearray([sysex.SYSEX_START, sysex.KAWAI_ID, 0x00, 0x20, 0x00, 0x0A, 0x00, 0x00, 0x00])
 
     message = bytearray()
 
     header[2] = channel - 1  # adjust channel to 0...15
+    bank_byte = 0x00
     if bank_id == 'A':
-        header[7] = 0x00
+        bank_byte = 0x00
     elif bank_id == 'B':
-        header[7] = 0x01
+        bank_byte = 0x01
     elif bank_id == 'D':
-        header[7] = 0x02
+        bank_byte = 0x02
     elif bank_id == 'E':
-        header[7] == 0x03
+        bank_byte = 0x03
     elif bank_id == 'F':
-        header[7] == 0x04
+        bank_byte = 0x04
+    header[7] = bank_byte
 
     header[8] = tone_number - 1  # tone numbers are zero-based
 
@@ -71,7 +75,7 @@ if __name__ == '__main__':
 
     message += header
     message += data
-    message += bytes([0xf7])
+    message += bytes([sysex.SYSEX_END])
 
     pathname, extension = os.path.splitext(filename)
     out_filename = pathname.split('/')[-1] + '.syx'

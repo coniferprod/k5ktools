@@ -12,6 +12,7 @@ MULTI_DATA_SIZE = 103
 def check_size(length: int) -> bool:
     return length == MULTI_DATA_SIZE
 
+
 def get_checksum(data: bytes) -> int:
     # The multi checksum is [(common data sum) + (section data sum) + 0xa5] & 0x7f
     common_data = data[:54]
@@ -25,6 +26,7 @@ def get_checksum(data: bytes) -> int:
         section_sum += sd
 
     return (common_sum + section_sum + 0xA5) & 0x7F
+
 
 @dataclass
 class VelocitySwitching:
@@ -42,6 +44,7 @@ class VelocitySwitching:
         data.append(self.sw_type)
         data.append(self.amount)
         return bytes(data)
+
 
 @dataclass
 class Section:
@@ -102,6 +105,7 @@ class Section:
 
         return bytes(data)
 
+
 @dataclass
 class Control:
     source: int
@@ -121,6 +125,7 @@ class Control:
             source=data[0],
             destination=data[1],
             depth=data[2])
+
 
 @dataclass
 class Common:
@@ -170,6 +175,7 @@ class Common:
             mutes=m,  # collected from data[9]
             control1=Control.frombytes(data[48:51]),
             control2=Control.frombytes(data[51:54]))
+
 
 @dataclass
 class MultiPatch:

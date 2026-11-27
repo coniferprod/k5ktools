@@ -4,6 +4,8 @@ import argparse
 
 import helpers
 import multi
+import sysex
+
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description='Convert Kawai K5000 .KC1 files to MIDI System Exclusive format')
@@ -30,7 +32,7 @@ if __name__ == '__main__':
     else:
         print(f'Multi/combi number: {number}')
 
-    header = bytearray([0xF0, 0x40, 0x00, 0x20, 0x00, 0x0A, 0x20, 0x00])
+    header = bytearray([sysex.SYSEX_START, sysex.KAWAI_ID, 0x00, 0x20, 0x00, 0x0A, 0x20, 0x00])
     header[2] = channel - 1  # adjust channel to 0...15
     header[7] = number - 1 # adjust multi number to 0...63
 
@@ -43,7 +45,7 @@ if __name__ == '__main__':
 
     message += header
     message += data
-    message += bytes([0xf7])
+    message += bytes([sysex.SYSEX_END])
 
     pathname, extension = os.path.splitext(filename)
     out_filename = pathname.split('/')[-1] + '.syx'

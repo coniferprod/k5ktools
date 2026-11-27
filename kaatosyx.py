@@ -5,8 +5,11 @@ import typing
 
 import bank
 import helpers
+import sysex
+
 
 def get_tone_map(patches: list[dict[str, typing.Any]]) -> bytes:
+    """Gets the tone map that describes the specified list of patches."""
     tone_bits = ['0'] * 128
     for patch in patches:
         number = patch['index']
@@ -31,6 +34,7 @@ def get_tone_map(patches: list[dict[str, typing.Any]]) -> bytes:
         byte_num += 1
 
     return bytes(buf)
+
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description='Convert Kawai K5000 .KAA files to MIDI System Exclusive format')
@@ -66,18 +70,20 @@ if __name__ == '__main__':
         print(f'{patch["index"]} {patch["name"]}  {hex(patch["tone"])}')
         patch_data += patch['data']
 
-    header = bytearray([0xF0, 0x40, 0x00, 0x21, 0x00, 0x0A, 0x00, 0x00])
+    header = bytearray([sysex.SYSEX_START, sysex.KAWAI_ID, 0x00, 0x21, 0x00, 0x0A, 0x00, 0x00])
     header[2] = channel - 1  # adjust channel to 0...15
+    bank_byte = 0x00
     if bank_id == 'A':
-        header[7] = 0x00
+        bank_byte = 0x00
     elif bank_id == 'B':
-        header[7] = 0x01
+        bank_byte = 0x01
     elif bank_id == 'D':
-        header[7] = 0x02
+        bank_byte = 0x02
     elif bank_id == 'E':
-        header[7] == 0x03
+        bank_byte = 0x03
     elif bank_id == 'F':
-        header[7] == 0x04
+        bank_byte = 0x04
+    header[7] = bank_byte
 
     message = bytearray()
     message += header
@@ -85,7 +91,7 @@ if __name__ == '__main__':
     #print(f'tone map = {tone_map}, length = {len(tone_map)}')
     message += tone_map
     message += patch_data
-    message += bytes([0xf7])
+    message += bytes([sysex.SYSEX_END])
 
     pathname, extension = os.path.splitext(filename)
     out_filename = pathname.split('/')[-1] + '.syx'

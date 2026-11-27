@@ -44,6 +44,7 @@ SINGLE_INFO = {
 def check_single_size(length: int) -> bool:
     return length in SINGLE_INFO
 
+
 def get_single_name(number: int) -> str:
     if number in range(0, 128):
         return f'G{number + 1:03}'
@@ -58,6 +59,7 @@ def get_single_name(number: int) -> str:
     elif number in range(640, 768):
         return f'F{number - 640 + 1:03}'
     return ''
+
 
 def get_pointer_table(data: bytes) -> list[dict[str, typing.Any]]:
     offset = 0
@@ -74,25 +76,29 @@ def get_pointer_table(data: bytes) -> list[dict[str, typing.Any]]:
             pointer_table.append({'index': p, 'is_used': is_used, 'tone': tone_ptr, 'sources': source_ptrs})
     return pointer_table
 
+
 def get_high_pointer(data: bytes) -> int:
     offset = MAX_PATCH_COUNT * 7 * 4  # 128 patch locations with seven pointers of four bytes each
     entry = struct.unpack_from('>I', data, offset)
     return int(entry[0])
 
+
 def get_patch_data(data: bytes) -> bytes:
     offset = MAX_PATCH_COUNT * 7 * 4 + 4
     return data[offset : offset + POOL_SIZE]
 
-def print_pointer_table(pt: dict[str, typing.Any]) -> None:
-    for entry in pt:
-        index = entry['index']
-        print(f'index: {index}')
-        tone = entry['tone']
-        print(f'tone: {tone:X}')
-        print('sources: ')
-        for src in entry['sources']:
-            print(hex(src))
-        print()
+
+#def print_pointer_table(pt: dict[str, typing.Any]) -> None:
+#    for entry in pt:
+#        index = entry['index']
+#        print(f'index: {index}')
+#        tone = entry['tone']
+#        print(f'tone: {tone:X}')
+#        print('sources: ')
+#        for src in entry['sources']:
+#            print(hex(src))
+#        print()
+
 
 def get_bank(data: bytes) -> dict[str, typing.Any]:
     pointer_table = get_pointer_table(data)

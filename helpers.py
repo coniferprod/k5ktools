@@ -1,4 +1,5 @@
 import sys
+import os
 
 def read_file_data(filename: str) -> bytes:
     try:
@@ -10,6 +11,7 @@ def read_file_data(filename: str) -> bytes:
         print(f'File not found: {filename}')
         sys.exit(-1)
 
+
 def write_file_data(filename: str, data: bytes) -> None:
     try:
         with open(filename, 'wb') as f:
@@ -17,6 +19,7 @@ def write_file_data(filename: str, data: bytes) -> None:
     except FileExistsError:
         print(f'File exists: {filename}')
         sys.exit(-1)
+
 
 def hexdump(data: bytes) -> str:
     result = ''

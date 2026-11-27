@@ -55,6 +55,7 @@ class EffectType(IntEnum):
     OVERDRIVE_AND_DELAY = 46
     DISTORTION_AND_DELAY = 47
 
+
 @dataclass
 class Effect:
     effect_type: EffectType
@@ -86,11 +87,13 @@ class Effect:
             param4=data[5]
         )
 
+
 class EffectAlgorithm(IntEnum):
     ALGORITHM1 = 0
     ALGORITHM2 = 1
     ALGORITHM3 = 2
     ALGORITHM4 = 3
+
 
 @dataclass
 class EffectSettings:
