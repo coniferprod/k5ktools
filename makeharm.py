@@ -1,9 +1,9 @@
 import sys
-import os
 import argparse
 
 import levels
 import helpers
+import sysex
 
 
 if __name__ == '__main__':
@@ -39,8 +39,8 @@ if __name__ == '__main__':
             hc = 0x40 + group_num
 
             message = bytearray([
-                0xf0,  # start SysEx
-                0x40,  # Kawai ID
+                sysex.SYSEX_START,
+                sysex.KAWAI_ID,
                 channel,
                 0x10, # function number
                 group_num, # group number
@@ -49,7 +49,7 @@ if __name__ == '__main__':
                 hc,
                 source_number - 1, # 00h...05h
                 i, 0, 0, h,
-                0xf7
+                sysex.SYSEX_END
             ])
 
             messages.append(message)

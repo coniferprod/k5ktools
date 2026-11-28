@@ -19,6 +19,7 @@ def compute(n, waveform_params):
     #print('    compute = {}'.format(result))
     return result
 
+
 def get_level(harmonic_number, waveform_params, max_level=127):
     #a_max = compute(1, waveform)
     a_max = 1.0
@@ -31,11 +32,13 @@ def get_level(harmonic_number, waveform_params, max_level=127):
     else:
         return level
 
+
 def get_sine_levels():
     """Get list of levels with the first harmonic set to full and the rest to zero."""
     levels = [0] * HARMONIC_COUNT
     levels[0] = MAX_LEVEL
     return levels
+
 
 def get_saw_levels():
     """Get level for 1/n for each harmonic."""
@@ -48,6 +51,7 @@ def get_saw_levels():
         levels.append(level)
     return levels
 
+
 def get_sqr_levels():
     """Get the sawtooth levels and take out the even harmonics to get square levels."""
     saw_levels = get_saw_levels()
@@ -57,6 +61,7 @@ def get_sqr_levels():
         level = saw_levels[n] if n % 2 != 0 else 0
         levels.append(level)
     return levels
+
 
 def get_tri_levels():
     """Get levels for amplitude 1/n^2 for each harmonic n."""
@@ -74,12 +79,14 @@ def get_tri_levels():
         levels.append(level)
     return levels
 
+
 levels_function_table = {
     'sin': get_sine_levels,
     'saw': get_saw_levels,
     'sqr': get_sqr_levels,
     'tri': get_tri_levels
 }
+
 
 def get_harmonic_levels(waveform):
     func = levels_function_table[waveform]
