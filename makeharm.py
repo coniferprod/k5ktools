@@ -201,6 +201,115 @@ TEMPLATES = {
         ],
         'loud': [0] * HARMONIC_COUNT
     },
+
+    'triangle': {
+        'soft': [
+            127, 0, 85, 0, 47, 0, 20, 0,
+            4, 0, 0, 0, 0, 0, 0, 0,
+            0, 0, 0, 0, 0, 0, 0, 0,
+            0, 0, 0, 0, 0, 0, 0, 0,
+            0, 0, 0, 0, 0, 0, 0, 0,
+            0, 0, 0, 0, 0, 0, 0, 0,
+            0, 0, 0, 0, 0, 0, 0, 0,
+            0, 0, 0, 0, 0, 0, 0, 0
+        ],
+        'loud': [0] * HARMONIC_COUNT
+    },
+
+    'fm-piano': {
+        'soft': [
+            124, 119, 108, 101, 74, 60, 46, 42,
+            0, 0, 0, 0, 0, 111, 0, 117,
+            0, 0, 0, 0, 0, 0, 0, 0,
+            0, 0, 0, 0, 98, 0, 110, 0,
+            0, 0, 0, 0, 0, 0, 0, 0,
+            0, 0, 0, 0, 0, 0, 0, 0,
+            0, 0, 0, 0, 0, 0, 0, 0,
+            0, 0, 0, 0, 0, 0, 0, 0
+        ],
+        'loud': [0] * HARMONIC_COUNT
+    },
+
+    'stage-piano': {
+        'soft': [
+            115, 127, 120, 100, 98, 84, 81, 74,
+            55, 0, 0, 0, 0, 0, 0, 0,
+            0, 0, 0, 85, 72, 29, 71, 0,
+            0, 0, 0, 0, 0, 0, 0, 0,
+            0, 0, 0, 0, 0, 0, 0, 0,
+            0, 0, 0, 0, 0, 0, 0, 0,
+            0, 0, 0, 0, 0, 0, 0, 0,
+            0, 0, 0, 0, 0, 0, 0, 0
+        ],        
+        'loud': [0] * HARMONIC_COUNT
+    },
+
+    'vibes': {
+        'soft': [
+            127, 0, 0, 115, 0, 0, 0, 0,
+            0, 0, 103, 0, 0, 0, 0, 0,
+            0, 0, 106, 0, 0, 0, 0, 0,
+            0, 106, 0, 0, 0, 0, 0, 0,
+            0, 0, 0, 0, 0, 0, 0, 0,
+            100, 0, 0, 0, 0, 0, 0, 0,
+            72, 0, 0, 0, 0, 0, 0, 60,
+            0, 0, 0, 0, 0, 0, 0, 31
+        ],
+        'loud': [0] * HARMONIC_COUNT
+    },
+
+    'clavi': {
+        'soft': [
+            53, 110, 127, 123, 120, 108, 92, 102,
+            109, 114, 115, 113, 105, 98, 95, 95,
+            101, 104, 98, 93, 57, 51, 22, 87,
+            101, 104, 106, 98, 80, 96, 79, 67,
+            61, 48, 22, 22, 22, 22, 22, 22,
+            22, 22, 22, 67, 62, 95, 92, 96,
+            87, 91, 91, 91, 91, 84, 57, 45,
+            24, 24, 24, 24, 24, 27, 34, 27
+        ],
+        'loud': [0] * HARMONIC_COUNT
+    },
+
+    'bells1': {
+        'soft': [
+            127, 0, 0, 0, 120, 0, 0, 0,
+            105, 0, 0, 0, 102, 0, 0, 0,
+            97, 0, 0, 0, 89, 0, 0, 0,
+            0, 0, 0, 0, 78, 0, 0, 0,
+            64, 0, 0, 0, 0, 0, 0, 0
+        ],
+        'loud': [0] * HARMONIC_COUNT
+    },
+
+    'bells2': {
+        'soft': [
+            119, 0, 0, 127, 0, 0, 0, 0,
+            0, 0, 127, 0, 0, 0, 0, 0,
+            0, 0, 119, 0, 0, 0, 0, 0,
+            0, 96, 0, 0, 0, 0, 0, 0,
+            0, 87, 0, 0, 0, 0, 0, 0,
+            83, 0, 0, 0, 0, 0, 0, 0,
+            71, 0, 0, 0, 0, 0, 0, 42,
+            0, 0, 0, 0, 0, 0, 0, 0
+        ],
+        'loud': [0] * HARMONIC_COUNT
+    },
+
+    'synthbass': {
+        'soft': [
+            127, 121, 116, 90, 85, 103, 92, 96,
+            0, 89, 86, 93, 85, 0, 91, 73,
+            90, 0, 51, 78, 92, 81, 0, 83,
+            90, 88, 0, 0, 0, 0, 0, 0,
+            0, 0, 0, 0, 0, 0, 0, 0,
+            0, 0, 0, 0, 0, 0, 0, 0,
+            0, 0, 0, 0, 0, 0, 0, 0,
+            0, 0, 0, 0, 0, 0, 0, 0
+        ],
+        'loud': [0] * HARMONIC_COUNT
+    }
 }
 
 class TemplateError(Exception):
@@ -211,6 +320,9 @@ def get_template_harmonic_levels(name):
         raise TemplateError(f'no template with the name "{name}" found')
 
     template = TEMPLATES[name]
+
+    assert len(template['soft']) == HARMONIC_COUNT
+    assert len(template['loud']) == HARMONIC_COUNT
 
     result = []
     for level in template['soft']:
@@ -274,10 +386,10 @@ if __name__ == '__main__':
 
     group_num = 0  # start with the SOFT group
     for i, h in enumerate(levels):
-        if i >= 64:
+        if i >= HARMONIC_COUNT:
             group_num = 1  # the last 64 are the LOUD group
 
-        hc = 0x40 + group_num
+        hc = HARMONIC_COUNT + group_num
 
         message = bytearray([
             sysex.SYSEX_START,
@@ -302,5 +414,5 @@ if __name__ == '__main__':
     if args.outfile:
         helpers.write_file_data(args.outfile, bytes(all_message_data))
     else:
-        print('SOFT: ', levels[:64])
-        print('LOUD: ', levels[64:])
+        print('SOFT: ', levels[:HARMONIC_COUNT])
+        print('LOUD: ', levels[HARMONIC_COUNT:])
